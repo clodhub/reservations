@@ -10,6 +10,7 @@ export type RecordsCollection = {
   findOne(filter: Record<string, unknown>, options?: { projection?: Record<string, 0 | 1> }): Promise<RecordsDoc | null>;
   find(filter: Record<string, unknown>): Promise<RecordsDoc[]>;
   updateOne(filter: Record<string, unknown>, update: Record<string, unknown>): Promise<unknown>;
+  deleteOne(filter: Record<string, unknown>): Promise<unknown>;
   findOneAndUpdate(filter: Record<string, unknown>, update: Record<string, unknown>, options?: { returnDocument?: "before" | "after" }): Promise<RecordsDoc | null>;
   createIndexes(indexes: Array<{ key: Record<string, 1 | -1>; unique?: boolean; sparse?: boolean }>): Promise<unknown>;
 };

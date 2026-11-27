@@ -5,7 +5,7 @@ export const DEFAULT_LABELS: EventLabels = {
   language: "en", client: "Client", phone: "Phone", email: "Email", notes: "Notes", items: "Treatments", gap: "+ {minutes} min gap",
   totalDuration: "Total duration", minutes: "{minutes} min", more: "+ {count} more", homeVisitMark: "\u{1F3E0}", homeVisit: "HOME VISIT",
   address: "Address", instructions: "Special instructions", calloutFee: "Callout fee", travel: "Travel time: {minutes} min before and {minutes} min after",
-  treatmentTime: "Treatment time", memberCode: "Member code", memberMark: "member price", giftCard: "Gift card", deposit: "Deposit paid",
+  treatmentTime: "Treatment time", memberCode: "Member", memberMark: "member price", giftCard: "Gift card", deposit: "Deposit paid",
   balance: "To collect",
 };
 
@@ -49,9 +49,10 @@ export function eventText(reservation: Reservation, tools: { hours: OpeningHours
       `${labels.treatmentTime}: ${tools.hours.wallTime(reservation.startsAt, reservation.timeZone)}-${tools.hours.wallTime(end, reservation.timeZone)}`,
     ]);
   }
+  // The member's and the gift card's codes stay out: an event is copied into calendars and feeds, and a code pays.
   sections.push([
-    ...(reservation.memberCode !== null ? [`${labels.memberCode}: ${reservation.memberCode}${reservation.memberName ? ` (${reservation.memberName})` : ""}`] : []),
-    ...(reservation.giftCardCode !== null ? [`${labels.giftCard}: ${reservation.giftCardCode} (${amount(reservation.giftCardValue)})`] : []),
+    ...(reservation.memberCode !== null ? [reservation.memberName ? `${labels.memberCode}: ${reservation.memberName}` : labels.memberCode] : []),
+    ...(reservation.giftCardCode !== null ? [`${labels.giftCard}: ${amount(reservation.giftCardValue)}`] : []),
     ...(reservation.deposit > 0 ? [`${labels.deposit}: ${amount(reservation.deposit)}`] : []),
     `${labels.balance}: ${amount(reservation.balance)}`,
   ]);

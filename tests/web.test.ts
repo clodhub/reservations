@@ -230,6 +230,58 @@ test("a gift card is held by confirmed bookings and by checkouts younger than ho
   assert.equal(await kind({ giftCardCode: "THIR-DCAR-DAAA", time: "18:00" }), "checkout");
 });
 
+test("bookings made at once with one gift card: the card stays with the first stored, as many as it has sessions left", async () => {
+  const doubles = shop();
+  doubles.giftCards.add(card({ code: "MASS-AGEO-NCEA", kind: "item", amount: 7000, itemName: "Relaxing Massage", itemSlug: "relaxing-massage", sessionsTotal: 1 }));
+  doubles.giftCards.add(card({ code: "PACK-OFTW-OAAA", kind: "item", amount: 12000, itemName: "Relaxing Massage", itemSlug: "relaxing-massage", sessionsTotal: 2 }));
+  doubles.giftCards.add(card({ code: "AMOU-NTCA-RDAA", kind: "amount", amount: 2000 }));
+  const together = (code: string, date: string, times: string[]) =>
+    Promise.all(times.map((time) => doubles.reservations.reserve(request({ giftCardCode: code, date, time, email: `sam.${time.replace(":", "")}@example.com` }), URLS)));
+  const kinds = (results: Awaited<ReturnType<typeof together>>) => results.map((result) => (result.ok ? result.kind : result.code)).sort();
+  assert.deepEqual(kinds(await together("MASS-AGEO-NCEA", "2026-05-06", ["10:00", "11:00", "12:00", "16:00", "17:00"])),
+    ["GIFT_CARD_IN_USE", "GIFT_CARD_IN_USE", "GIFT_CARD_IN_USE", "GIFT_CARD_IN_USE", "confirmed"]);
+  assert.deepEqual(kinds(await together("PACK-OFTW-OAAA", "2026-05-07", ["10:00", "11:00", "12:00"])), ["GIFT_CARD_IN_USE", "confirmed", "confirmed"]);
+  // An amount card whose bookings still owe a deposit is held by their checkouts the same way.
+  assert.deepEqual(kinds(await together("AMOU-NTCA-RDAA", "2026-05-08", ["16:00", "17:00"])), ["GIFT_CARD_IN_USE", "checkout"]);
+  const stored = await all(doubles);
+  for (const code of ["MASS-AGEO-NCEA", "PACK-OFTW-OAAA", "AMOU-NTCA-RDAA"]) {
+    assert.equal(stored.filter((item) => item.giftCardCode === code).length, code === "PACK-OFTW-OAAA" ? 2 : 1, `${code}: only the kept bookings are stored`);
+  }
+  assert.equal(doubles.payments.requests.length, 1, "no checkout is opened for a booking that was taken back");
+  assert.equal(doubles.notices.filter((notice) => notice.type === "confirmed").length, 3, "only the kept bookings are confirmed to anyone");
+});
+
+test("two server instances, the second's clock behind and its calendar slow: its booking reaches the store last with the earlier createdAt, and is refused", async () => {
+  const doubles = shop();
+  doubles.giftCards.add(card({ code: "MASS-AGEO-NCEA", kind: "item", amount: 7000, itemName: "Relaxing Massage", itemSlug: "relaxing-massage", sessionsTotal: 1 }));
+  const slow = { ...doubles.calendar, busy: async (query: Parameters<typeof doubles.calendar.busy>[0]) => {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    return doubles.calendar.busy(query);
+  } };
+  const other = createReservations({ ...doubles.deps, calendar: slow, now: () => new Date(doubles.now().getTime() - 5000) } as never);
+  const [late, first] = await Promise.all([
+    other.reserve(request({ giftCardCode: "MASS-AGEO-NCEA", time: "10:00", email: "ana@example.com" }), URLS),
+    doubles.reservations.reserve(request({ giftCardCode: "MASS-AGEO-NCEA", time: "12:00", email: "luis@example.com" }), URLS),
+  ]);
+  assert.deepEqual([first.ok && first.kind, late], ["confirmed", { ok: false, status: 400, code: "GIFT_CARD_IN_USE" }]);
+  assert.deepEqual((await all(doubles)).map((item) => item.clientEmail), ["luis@example.com"]);
+});
+
+test("a gift card's lock left by a server that stopped is taken over once it ends; one still held past the wait refuses the booking", async () => {
+  const doubles = shop();
+  doubles.giftCards.add(card({ code: "PACK-OFTW-OAAA", kind: "item", amount: 12000, itemName: "Relaxing Massage", itemSlug: "relaxing-massage", sessionsTotal: 2 }));
+  const locks = doubles.store.collection("reservationLocks");
+  const lock = (owner: string, minutes: number) => locks.insertOne({ _id: "gift-card:PACK-OFTW-OAAA", owner, expiresAt: new Date(doubles.now().getTime() + minutes * 60_000) });
+  await lock("stopped", -1);
+  const taken = await doubles.reservations.reserve(request({ giftCardCode: "PACK-OFTW-OAAA" }), URLS);
+  assert.equal(taken.ok && taken.kind, "confirmed");
+  assert.equal(await locks.findOne({ _id: "gift-card:PACK-OFTW-OAAA" }), null, "the booking lets go of the lock");
+  await lock("running", 5);
+  const refused = await doubles.reservations.reserve(request({ giftCardCode: "PACK-OFTW-OAAA", time: "12:00" }), URLS);
+  assert.deepEqual(refused, { ok: false, status: 400, code: "GIFT_CARD_IN_USE" });
+  assert.equal((await all(doubles)).length, 1, "nothing is stored for the refused booking");
+});
+
 test("the time is checked against every busy calendar just before the booking is stored", async () => {
   const doubles = shop();
   doubles.calendar.block("travel", at("2026-05-06T08:59:00Z"), at("2026-05-06T10:00:00Z"));
@@ -724,8 +776,9 @@ test("a confirmed home visit is an event on the travel calendar widened by the t
     "Treatments:", "1. Relaxing Massage (60 min)", "   + 5 min gap", "2. Aromatherapy Massage (90 min)", "Total duration: 155 min", "",
     "HOME VISIT", "Address: Calle Ejemplo 1, Madrid, 28013", "Special instructions: Ring twice", "Callout fee: €50",
     "Travel time: 30 min before and 30 min after", "Treatment time: 10:00-12:35", "",
-    "Member code: MEMB-ERAB-CDEF (Alex R.)", "Deposit paid: €99.25", "To collect: €99.25",
+    "Member: Alex R.", "Deposit paid: €99.25", "To collect: €99.25",
   ].join("\n"));
+  assert.ok(!`${event.summary}\n${event.description}`.includes("MEMB-ERAB-CDEF"), "the member code stays out of the event");
   assert.deepEqual([confirmed.total, confirmed.deposit], [19850, 9925]);
 });
 
@@ -737,7 +790,7 @@ test("the event text takes the shop's own words", async () => {
   const spanish = { language: "es", client: "Cliente", phone: "Teléfono", email: "Correo", giftCard: "Tarjeta regalo", balance: "A cobrar" };
   assert.deepEqual(doubles.reservations.eventText(stored, spanish), {
     summary: "Masaje relajante - Sam P.",
-    description: "Cliente: Sam P.\nTeléfono: +34 600 000 000\nCorreo: sam@example.com\n\nTarjeta regalo: AMOU-NTCA-RDAA (20\u00a0€)\nA cobrar: 50\u00a0€",
+    description: "Cliente: Sam P.\nTeléfono: +34 600 000 000\nCorreo: sam@example.com\n\nTarjeta regalo: 20\u00a0€\nA cobrar: 50\u00a0€",
   });
   assert.deepEqual(eventText(stored, { hours, money, labels: { ...DEFAULT_LABELS, homeVisitMark: "", memberMark: "" } }).summary, "Masaje relajante - Sam P.");
 });

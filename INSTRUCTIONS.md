@@ -3,7 +3,7 @@
 ## For the agent
 Include this component in the reservations slot when the shop takes bookings. Connect `records`, `payments`, `calendar`, `opening-hours`, `appointment-slots`, `booking-policy`, `shop-catalogue`, `basket` and `money` to their slots, and `gift-cards`, `member-pricing` and `home-visits` when the design includes those features (each is optional). It has no settings: set the deposit, cancellation and hold times on booking-policy, the lead days on opening-hours, the step and buffer on appointment-slots, and the home visit radius, fee and travel time on home-visits. Give it the calendars to book into and to check, and the site's address.
 
-- Select package `pkg:clod/com.clodhub/reservations` version `0.1.0`.
+- Select package `pkg:clod/com.clodhub/reservations` version `0.2.0`.
 - No installer settings.
 - Connect the provided `reservations` (com.clodhub/reservations 1.0.0) to the consumer that needs it.
 - Supply `records` (com.clodhub/records 1.0.0) from the component that provides it.

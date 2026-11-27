@@ -5,6 +5,13 @@ import type {
 } from "./types.ts";
 
 export const RESERVATIONS_COLLECTION = "reservations";
+// One document per gift card while a booking with it is counted and stored.
+const LOCKS_COLLECTION = "reservationLocks";
+// How long a lock lasts if its server stops before letting go, and how a booking waits for a card another booking holds:
+// LOCK_ATTEMPTS tries LOCK_WAIT_MS apart, two seconds in all.
+const LOCK_SECONDS = 10;
+const LOCK_ATTEMPTS = 100;
+const LOCK_WAIT_MS = 20;
 
 // The deposit's line on the payment page; {date} and {time} are the booking's.
 export const DEFAULT_DEPOSIT_LABEL: LocalText = { en: "Booking deposit: {date}, {time}", es: "Depósito de la reserva: {date}, {time}" };
@@ -18,6 +25,7 @@ const isObject = (value: unknown): value is Record<string, unknown> => typeof va
 const whole = (value: unknown) => Number.isSafeInteger(value) && (value as number) >= 0;
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 const isSecret = (value: unknown): value is string => typeof value === "string" && value !== "" && value.length <= 200;
+const isDuplicateKey = (error: unknown) => isObject(error) && error.code === "duplicate-key";
 // An address as bookings keep it: trimmed and in lower case.
 const addressOf = (value: unknown) => text(value).toLowerCase();
 
@@ -225,6 +233,36 @@ export function createReservations(deps: ReservationsDeps): Reservations {
     return found.filter((doc) => doc.status === "confirmed" || deps.policy.holdActive(doc.createdAt as Date, at, settings.holdMinutes)).length;
   }
 
+  // Runs `work` while this booking holds the gift card's lock, a document of the records store that every server instance
+  // sees, so bookings with one card are counted and stored one at a time. A lock left by a server that stopped is taken over
+  // once it ends. Null when the card stays locked for LOCK_ATTEMPTS tries.
+  async function withCardLock<T>(code: string, work: () => Promise<T>): Promise<T | null> {
+    const locks = deps.records.collection(LOCKS_COLLECTION) as RecordsCollection;
+    const id = `gift-card:${code}`;
+    const owner = crypto.randomUUID();
+    for (let attempt = 0; attempt < LOCK_ATTEMPTS; attempt++) {
+      const at = now();
+      const lock = { owner, expiresAt: new Date(at.getTime() + LOCK_SECONDS * 1000) };
+      let held: boolean;
+      try {
+        await locks.insertOne({ _id: id, ...lock });
+        held = true;
+      } catch (error) {
+        if (!isDuplicateKey(error)) throw error;
+        held = (await locks.findOneAndUpdate({ _id: id, expiresAt: { $lte: at } }, { $set: lock }, { returnDocument: "after" })) !== null;
+      }
+      if (held) {
+        try {
+          return await work();
+        } finally {
+          await locks.deleteOne({ _id: id, owner });
+        }
+      }
+      await new Promise((resolve) => setTimeout(resolve, LOCK_WAIT_MS));
+    }
+    return null;
+  }
+
   // A booking as its customer's token shows it: expired once a booking awaiting payment is past its payment's end.
   function viewOf(found: Reservation): BookingView {
     const at = now();
@@ -407,11 +445,13 @@ export function createReservations(deps: ReservationsDeps): Reservations {
       // A gift card can pay when it is usable and fewer open bookings hold it than it has sessions left.
       const giftCardCode = text(body.giftCardCode);
       let card: GiftCard | null = null;
+      let sessionsLeft = 0;
       if (giftCardCode) {
         const usable = deps.giftCards === undefined ? null : await deps.giftCards.usable(giftCardCode);
         if (usable === null || !usable.ok) return refuse("GIFT_CARD_INVALID");
         if ((await cardHolds(usable.card.code)) >= usable.sessionsLeft) return refuse("GIFT_CARD_IN_USE");
         card = usable.card;
+        sessionsLeft = usable.sessionsLeft;
       }
 
       // Every price from the catalogue, through the member's rule when there is one.
@@ -451,7 +491,14 @@ export function createReservations(deps: ReservationsDeps): Reservations {
         giftCardCode: card === null ? null : card.code, giftCardValue, giftCardConsumed: false, cancelToken, ownerCancelToken, calendarEvent: null,
         createdAt,
       };
-      const { insertedId } = await reservations().insertOne(document);
+      // With a gift card, the holds are counted again under the card's lock and the booking is stored before the lock goes, so
+      // bookings made at the same moment with one card take it in turn: the first ones stored keep it, as many as it has
+      // sessions left, and the others are refused before anything is stored.
+      const held = card;
+      const stored = held === null ? await reservations().insertOne(document)
+        : await withCardLock(held.code, async () => ((await cardHolds(held.code)) < sessionsLeft ? reservations().insertOne(document) : null));
+      if (stored === null) return refuse("GIFT_CARD_IN_USE");
+      const { insertedId } = stored;
       const reservation = { _id: insertedId, ...document } as Reservation;
 
       // Nothing to pay online: confirmed at once.
