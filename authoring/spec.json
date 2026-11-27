@@ -1,0 +1,420 @@
+{
+  "name": "reservations",
+  "version": "0.1.0",
+  "sourceRevision": "219d7dc979278f850fe0efd83c5e11eee26c3217",
+  "title": "Reservations",
+  "description": "The shop's bookings: availability from the opening hours and the calendars, a booking request checked and priced from the catalogue with member prices, gift cards and home visits, a deposit paid through a checkout or an app's payment sheet, the booking read by its id and token or by its customer's address, and cancellation by the customer or the owner with refunds by policy.",
+  "facilities": [
+    {
+      "id": "booking",
+      "description": "Booking requests quoted, checked against the lead time, the schedule and the busy calendars and priced from the catalogue, confirmed at once or after the deposit's checkout or sheet payment, and read by id and token or by address"
+    },
+    {
+      "id": "availability",
+      "description": "The starts a booking of a given length can take on a date, and the schedule in force"
+    },
+    {
+      "id": "cancellation",
+      "description": "Cancellation by the customer's or the owner's secret link, with refunds, gift card use and calendar clean-up by policy"
+    }
+  ],
+  "provides": [
+    {
+      "id": "reservations",
+      "type": "com.clodhub/reservations",
+      "version": "1.0.0",
+      "path": "interfaces/reservations.json"
+    }
+  ],
+  "requires": [
+    {
+      "id": "records",
+      "type": "com.clodhub/records",
+      "version": "1.0.0",
+      "path": "interfaces/required-records.json"
+    },
+    {
+      "id": "payments",
+      "type": "com.clodhub/payments",
+      "version": "1.0.0",
+      "path": "interfaces/required-payments.json"
+    },
+    {
+      "id": "calendar",
+      "type": "com.clodhub/calendar",
+      "version": "1.0.0",
+      "path": "interfaces/required-calendar.json"
+    },
+    {
+      "id": "opening-hours",
+      "type": "com.clodhub/opening-hours",
+      "version": "1.0.0",
+      "path": "interfaces/required-opening-hours.json"
+    },
+    {
+      "id": "appointment-slots",
+      "type": "com.clodhub/appointment-slots",
+      "version": "1.0.0",
+      "path": "interfaces/required-appointment-slots.json"
+    },
+    {
+      "id": "booking-policy",
+      "type": "com.clodhub/booking-policy",
+      "version": "1.0.0",
+      "path": "interfaces/required-booking-policy.json"
+    },
+    {
+      "id": "shop-catalogue",
+      "type": "com.clodhub/shop-catalogue",
+      "version": "1.0.0",
+      "path": "interfaces/required-shop-catalogue.json"
+    },
+    {
+      "id": "basket",
+      "type": "com.clodhub/basket",
+      "version": "1.0.0",
+      "path": "interfaces/required-basket.json"
+    },
+    {
+      "id": "money",
+      "type": "com.clodhub/money",
+      "version": "1.0.0",
+      "path": "interfaces/required-money.json"
+    },
+    {
+      "id": "gift-cards",
+      "type": "com.clodhub/gift-cards",
+      "version": "1.0.0",
+      "optional": true,
+      "path": "interfaces/required-gift-cards.json"
+    },
+    {
+      "id": "member-pricing",
+      "type": "com.clodhub/member-pricing",
+      "version": "1.0.0",
+      "optional": true,
+      "path": "interfaces/required-member-pricing.json"
+    },
+    {
+      "id": "home-visits",
+      "type": "com.clodhub/home-visits",
+      "version": "1.0.0",
+      "optional": true,
+      "path": "interfaces/required-home-visits.json"
+    }
+  ],
+  "collect": [],
+  "dependencies": [],
+  "tools": {
+    "node": "26.5"
+  },
+  "suites": [
+    {
+      "id": "web",
+      "argv": [
+        "node",
+        "--test",
+        "tests/web.test.ts"
+      ]
+    }
+  ],
+  "templates": [],
+  "text": {
+    "purpose": "The booking path of the shop, from the source's reserve, cancel, status and availability routes. `availability` gives the starts a booking of a given length can take on a date, from the schedule in force and the busy calendars. `quote` prices a booking before it is asked for, as `reserve` prices it. `reserve` checks a booking request (a honeypot, the fields, the lead time and the opening hours, the length), prices every item from the catalogue (through the member's plan with a member code), takes a home visit's call-out fee and a gift card's value, works out the deposit, checks the time against the busy calendars once more and stores the booking, answering its id and the customer's token: confirmed at once when no deposit is due, else waiting for the deposit's payment on the provider's checkout page or in an app's payment sheet. `find` shows a booking to the holder of its id and token, with the booking policy's answers for now; a booking still awaiting payment after its payment's end is expired. `bookingsByEmail` gives a customer's wallet the bookings of a confirmed address. `confirmPayment` settles a paid deposit: it confirms the booking, or cancels and refunds it when the time was lost or the schedule no longer opens it. `cancel` cancels by the customer's or the owner's secret, refunding and using up gift cards by booking policy, and `preview` and `status` serve the cancellation and success pages. Every collaborator is passed in; emails are the application's (`notify`).",
+    "userInputs": "No settings of its own: the numbers come from its collaborators' settings (booking-policy's deposit, cancellation and hold times, opening-hours' lead days, appointment-slots' step and buffer, home-visits' radius, fee and travel time), which the application passes in.",
+    "integration": "Server only. The application creates the service once per process with `createReservations(deps)`, calls `ensureIndexes()` once, and serves the source's routes from it: `POST /api/reserve` answers `reserve(body, { kind: \"checkout\", successUrl: <site><prefix>/reserve/success?checkout={CHECKOUT_ID}, cancelUrl: <site><prefix>/reserve/cancelled })` (an ignored request with its `path` as the source's `{url}`, a confirmed one as `{confirmed: true}`, a checkout as its `checkout.url`, a refusal with its status and code), and an app's booking passes `{ kind: \"sheet\", ephemeralKeyVersion }` and gets the `sheet` its payment sheet needs; the booking page's summary uses `quote(body)`; the customer keeps the answer's `id` and `token`, which `find(id, token)` reads; a customer's wallet asks `bookingsByEmail(email, { endsAfter })` once email verification has confirmed the address; the payment webhook passes checkouts and sheet payments whose `metadata.kind` is `reservation` to `confirmPayment`; `GET`/`POST /api/reservations/cancel` use `preview(token)` and `cancel(token)`; `GET /api/reservations/status` uses `status(checkoutId)`; `GET /api/availability` uses `availability` and `scheduleInfo`. `examples/consumer.ts` shows each route. `deps` carries the records store, the payments and calendar clients with the calendars to book into and to check (`calendars: { bookings, travel?, busy }`), the opening-hours, appointment-slots and booking-policy modules (booking-policy with its `settings`), the catalogue query, the basket module with `gapMinutes`, the money module with `currency`, the booking calendar and `activeSchedule` (opening-hours' `createActiveSchedule(...).get`), `leadDays`, `bufferMinutes`, `stepMinutes`, the optional gift cards and member pricing services and the home-visits module with `base`, `eligibleSlugs` and `settings`, `notify`, `siteAddress` and `pathPrefix`. `notify(event)` receives `confirmed`, `cancelled`, `payment-cancelled` and `refund-failed` events, each with the stored booking (both secrets included: the owner's cancellation address goes only to the owner) and its language; a failing `notify` is logged and never undoes a booking. Store failures throw; answer them with a 500 as the source did.",
+    "infrastructure": "No service of its own: the bookings are documents in the records store's `reservations` collection, a few kilobytes each, with the source's indexes and unique indexes on both cancellation secrets. Payments, calendars and email are the collaborators'.",
+    "verification": "`tests/web.test.ts` drives whole bookings with doubles of every collaborator written from their class documents (`tests/fixtures/doubles.ts`, a byte copy of the class's, over memory-records' engine and opening-hours' zone functions): the checked collaborators and indexes, the honeypot, missing and malformed fields, the lead time and the schedule, prices from the catalogue and through member plans, gift card checks and holds, the time checked again (taken, touching, failing open), confirmation at once and its event and notice, the deposit checkout and its failure, an app's sheet payment and its failure, the booking read by its id and token (the policy's answers, expired after its payment's end, then paid late), the bookings of an address, the quote (member prices, gift card values, the call-out fee, refusals), paid checkouts confirmed once or cancelled and refunded (slot lost, too late as of createdAt, a failed or impossible refund), the cancellation preview, cancellation in time, late, by the owner and racing, gift card use, the success page status, availability and the schedule, home visits (address, area, fee, items offered at home, travel time in the busy check and the event), the event text in the shop's words, the stored document's shape, and the example's routes. The class's own suite (`classes/reservations-class/check.mjs`) checks the same contract with the same doubles.",
+    "scenarios": "A customer books a 60-minute massage for Wednesday at 10:00: the summary shows the price and the deposit, the time is free, half the price is due, the payment page opens (or the app's payment sheet), and when the payment arrives the booking is confirmed, the event appears in the bookings calendar and the application emails both sides. Another customer pays with a gift card that covers the deposit: no payment page, confirmed at once. A home visit adds the call-out fee and keeps the travel time free in the calendar. The owner cancels a booking from the link in the owner's email and the deposit goes back in full; a customer cancelling the evening before keeps nothing back and uses up the gift card.",
+    "updates": "Patch updates replace the files only; the booking documents follow `interfaces/reservation.schema.json`, which every version reads. Removing the component leaves the reservations collection in the records store."
+  },
+  "agentInstructions": "Include this component in the reservations slot when the shop takes bookings. Connect `records`, `payments`, `calendar`, `opening-hours`, `appointment-slots`, `booking-policy`, `shop-catalogue`, `basket` and `money` to their slots, and `gift-cards`, `member-pricing` and `home-visits` when the design includes those features (each is optional). It has no settings: set the deposit, cancellation and hold times on booking-policy, the lead days on opening-hours, the step and buffer on appointment-slots, and the home visit radius, fee and travel time on home-visits. Give it the calendars to book into and to check, and the site's address.",
+  "developerInstructions": "Create the service once per server process and call `ensureIndexes()` once. Pass `activeSchedule` as opening-hours' `createActiveSchedule({ records, calendar }).get`, `leadDays` from opening-hours' installed settings, `bufferMinutes` and `stepMinutes` from appointment-slots', booking-policy's module with its `settings`, the basket module with its `gapMinutes` (and `maximumLines`), the money module with its `currency` (it must equal the payments client's and the gift cards service's), and for home visits the module with the shop's point as `base`, the slugs offered at home as `eligibleSlugs` and its `settings`. `calendars.busy` lists every calendar whose events block a booking. Render the emails in `notify` from the event: the customer's confirmation with `cancelUrl`, the owner's with `ownerCancelUrl`, the cancellation notices, and a `refund-failed` alert to the owner. Give `labels` and `depositLabel` for event and payment page words in the shop's languages. The success page's address must keep `{CHECKOUT_ID}`, which the payments client fills in.",
+  "suitability": {
+    "format": 1,
+    "jobs": [
+      "reservations"
+    ],
+    "profiles": [
+      {
+        "id": "any",
+        "load": {},
+        "cost": "none",
+        "regions": [
+          "any"
+        ],
+        "compliance": []
+      }
+    ],
+    "notes": "No provider: bookings live in the shop's records store; payments and calendars are the collaborators'."
+  },
+  "migration": {
+    "format": 1,
+    "stores": [
+      {
+        "id": "reservations",
+        "schema": {
+          "name": "com.clodhub/reservation",
+          "version": "1.0.0",
+          "file": "interfaces/reservation.schema.json"
+        }
+      }
+    ],
+    "export": [
+      {
+        "format": "ndjson",
+        "portable": true,
+        "operation": "exportAll",
+        "description": "Records.exportAll of the records store: each booking is a line of the reservations collection, dates as {\"$date\": ISO text}."
+      }
+    ],
+    "import": [
+      {
+        "format": "ndjson",
+        "portable": true,
+        "operation": "importAll"
+      }
+    ],
+    "steps": [],
+    "verification": {
+      "counts": true,
+      "checksums": "none: compare the exported lines of the reservations collection before and after, which are the same text for the same documents",
+      "sampleReadBack": 20,
+      "endToEnd": "tests/web.test.ts"
+    },
+    "limits": {
+      "maxMegabytes": 100,
+      "requiresStop": true,
+      "cannotPreserve": [
+        "bookings waiting for payment whose checkout completes during the move"
+      ]
+    },
+    "retention": {
+      "afterRemovalDays": 0
+    }
+  },
+  "infrastructure": {
+    "accounts": [],
+    "deployedReason": "No deployed service: the bookings are documents in the application's records store; payments and calendars are its collaborators'."
+  },
+  "modules": {
+    "server": "server/index.ts"
+  },
+  "toolchains": {
+    "server": [
+      {
+        "name": "node",
+        "versionRange": ">=26.5.0 <27.0.0",
+        "probe": [
+          "node",
+          "--version"
+        ],
+        "install": {
+          "macos": [
+            "brew",
+            "install",
+            "node"
+          ],
+          "windows": [
+            "winget",
+            "install",
+            "--exact",
+            "--id",
+            "OpenJS.NodeJS"
+          ],
+          "linux": null
+        },
+        "manual": "Without the package manager, install Node 26 from nodejs.org (the installer, or the zip or tar archive with its folder put first on PATH); on Linux also from the NodeSource repository."
+      }
+    ]
+  },
+  "upstream": [],
+  "compatibility": {
+    "runtimes": {
+      "node": ">=26.5.0 <27.0.0"
+    },
+    "frameworks": {},
+    "dependencies": [],
+    "styles": {
+      "scope": "none",
+      "namespaces": [],
+      "conflicts": []
+    }
+  },
+  "maintenance": {
+    "owners": [
+      "Level N Ltd"
+    ],
+    "contact": "https://github.com/clodhub/reservations/issues",
+    "repository": "https://github.com/clodhub/reservations",
+    "updates": {
+      "source": "https://github.com/clodhub/reservations/releases",
+      "strategy": "manual"
+    }
+  },
+  "classes": [
+    {
+      "reference": {
+        "name": "pkg:clod/com.clodhub/reservations-class",
+        "version": "1.0.0",
+        "digest": "aa2dc11574c4d489ab7dffbc32c59349637e00ff2fdc17bddbb084b69a1b301a"
+      },
+      "descriptor": {
+        "format": 3,
+        "name": "pkg:clod/com.clodhub/reservations-class",
+        "version": "1.0.0",
+        "title": "Reservations",
+        "summary": "Bookings from availability to cancellation: checked against the hours and the calendars, priced from the catalogue with member prices, gift cards and home visits, paid through a deposit checkout and refunded by policy",
+        "category": "scheduling/booking",
+        "presentation": "none",
+        "provides": [
+          {
+            "type": "com.clodhub/reservations",
+            "version": "1.0.0",
+            "path": "classes/reservations-class/reservations.json",
+            "modules": {
+              "server": [
+                "server/index.ts"
+              ]
+            }
+          }
+        ],
+        "requires": [
+          {
+            "type": "com.clodhub/records",
+            "version": "1.0.0"
+          },
+          {
+            "type": "com.clodhub/payments",
+            "version": "1.0.0"
+          },
+          {
+            "type": "com.clodhub/calendar",
+            "version": "1.0.0"
+          },
+          {
+            "type": "com.clodhub/opening-hours",
+            "version": "1.0.0"
+          },
+          {
+            "type": "com.clodhub/appointment-slots",
+            "version": "1.0.0"
+          },
+          {
+            "type": "com.clodhub/booking-policy",
+            "version": "1.0.0"
+          },
+          {
+            "type": "com.clodhub/shop-catalogue",
+            "version": "1.0.0"
+          },
+          {
+            "type": "com.clodhub/basket",
+            "version": "1.0.0"
+          },
+          {
+            "type": "com.clodhub/money",
+            "version": "1.0.0"
+          },
+          {
+            "type": "com.clodhub/gift-cards",
+            "version": "1.0.0"
+          },
+          {
+            "type": "com.clodhub/member-pricing",
+            "version": "1.0.0"
+          },
+          {
+            "type": "com.clodhub/home-visits",
+            "version": "1.0.0"
+          }
+        ],
+        "settings": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "inventory": [
+          {
+            "path": "classes/reservations-class/check.mjs",
+            "digest": "7fac4fd67932644eaf63be0188fa9948fb14f4d71d77c01d4a7e6e7178340d65"
+          },
+          {
+            "path": "classes/reservations-class/doubles.ts",
+            "digest": "09b32762962257625bbaa9bd43fa9d5c5a4062186d58e7920b9739dc3b95401f"
+          },
+          {
+            "path": "classes/reservations-class/records.ts",
+            "digest": "f4989bd36054bae7fd4fe56744d16050d9bb464d5f79081fbd372635975c91c3"
+          },
+          {
+            "path": "classes/reservations-class/reservation.schema.json",
+            "digest": "fbfe83240e4fce8fe682b644cb41ee58cb564512cf92b4eee5bbc1eeeb3d6d76"
+          },
+          {
+            "path": "classes/reservations-class/reservations.json",
+            "digest": "c5e6c055c82bea76aef95dc62bb22e81b56bf81bf4d64068694ff7ea07fe9a98"
+          },
+          {
+            "path": "classes/reservations-class/runtime.mjs",
+            "digest": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0"
+          },
+          {
+            "path": "classes/reservations-class/zone.ts",
+            "digest": "2390b5b8be0598efe08d71f0e7b464234002fa40fa3eae0be5c003531c228c84"
+          }
+        ],
+        "verification": [
+          {
+            "id": "shared",
+            "root": "package",
+            "argv": [
+              "node",
+              "classes/reservations-class/check.mjs"
+            ],
+            "cwd": ".",
+            "prepare": [],
+            "tools": {
+              "node": "26.5"
+            },
+            "fixtures": [
+              "classes/reservations-class/check.mjs",
+              "classes/reservations-class/doubles.ts",
+              "classes/reservations-class/records.ts",
+              "classes/reservations-class/zone.ts"
+            ],
+            "locks": [],
+            "network": false,
+            "timeoutSeconds": 60,
+            "expectedExit": 0,
+            "scope": "required-local",
+            "requirements": []
+          }
+        ]
+      }
+    }
+  ],
+  "implements": [
+    {
+      "name": "pkg:clod/com.clodhub/reservations-class",
+      "version": "1.0.0",
+      "digest": "aa2dc11574c4d489ab7dffbc32c59349637e00ff2fdc17bddbb084b69a1b301a"
+    }
+  ],
+  "release": {
+    "channel": "features",
+    "fixes": []
+  },
+  "images": [],
+  "vulnerabilityWaivers": [],
+  "supportedPlatforms": [
+    "server"
+  ],
+  "licence": "Apache-2.0",
+  "licenceFile": "LICENCE",
+  "noticeFile": "NOTICE",
+  "platforms": [
+    "server"
+  ]
+}

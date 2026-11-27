@@ -1,0 +1,63 @@
+# Source mapping
+
+Reference revision: `219d7dc979278f850fe0efd83c5e11eee26c3217` of `george-mcintyre/totalsculpt` (the totalsculpt.com web monorepo). Paths below are relative to that repository's root.
+
+The source's booking path lives in Next.js route handlers that call MongoDB, Stripe, Google Calendar and Resend directly. This component keeps its rules and order of checks and takes every collaborator as an argument.
+
+- `implementation/server/reservations.ts` <- the booking routes:
+  - `reserve` <- `web/apps/beauty-center/src/app/api/reserve/route.ts:30-367`:
+    - the honeypot answering with the home path (`:49-53`);
+    - the required fields (`:55-61,73-75`) and the item lines (`:77-105`, now basket's `parseRequestedLines`);
+    - the lead time and opening hours under the schedule in force (`:63-71`);
+    - the length with a gap between items (`:107-109`, now basket's `totalMinutes`);
+    - the home visit address, distance and call-out fee (`:111-163`);
+    - the member voucher (`:165-175`);
+    - the gift card: usable, and fewer open bookings holding it (confirmed, or awaiting payment for less than the hold time) than it has sessions left (`:179-212`);
+    - prices from the catalogue through the member's rule (`:214-246`);
+    - the card's value and `GIFT_CARD_NOT_APPLICABLE` (`:248-257`), deposit and balance (`:258`);
+    - the slot checked again, the booking going ahead when the calendars cannot answer (`:260-272`);
+    - the stored booking with its two cancellation secrets (`:274-304`);
+    - confirmation at once without a deposit (`:306-319`);
+    - the deposit checkout with `kind: reservation` and the booking's id (`:321-362`).
+  - `confirmPayment` <- `web/apps/beauty-center/src/lib/reservation-fulfilment.ts:112-253`:
+    - the payment guard (`:126-135`);
+    - the lead time checked as of `createdAt` under the schedule in force (`:149-153`), then the slot (`:155-165`);
+    - the claim with `findOneAndUpdate` (`:167-174,239-245`), the refund under `refund:<id>` with an already refunded charge counted as refunded (`:176-206`);
+    - the slot-lost and refund alert emails (`:208-234`);
+    - the side effects of a confirmation (`:14-110`: the calendar event and its write-back, the emails, none undoing the booking).
+  - `cancel` and `preview` <- `web/apps/beauty-center/src/app/api/reservations/cancel/route.ts:10-195` and `:197-231`:
+    - the claim (`:18-38`), who cancels by which secret (`:40-48`);
+    - refund eligibility (`:50-54`), the gift card used up by a late cancellation (`:56-77`);
+    - the refund and its records (`:79-142`), the calendar event deleted (`:144-150`), the emails (`:152-186`).
+  - `status` <- `web/apps/beauty-center/src/app/api/reservations/status/route.ts`.
+  - `availability` and `scheduleInfo` <- `web/apps/beauty-center/src/app/api/availability/route.ts`, with the day's slots from `web/apps/beauty-center/src/lib/google-calendar.ts:94-113` (now appointment-slots).
+  - `ensureIndexes` <- `web/apps/beauty-center/src/lib/db-init.ts:13-19`.
+  - The document's fields <- `web/apps/beauty-center/src/lib/collections.ts:51-108`.
+  - Generalised:
+    - collaborators are arguments;
+    - `stripeSessionId` and `stripePaymentIntentId` become `checkoutId` and `paymentReference`, `calendarEventId` and `calendarId` become `calendarEvent`, `locale` becomes `language`, `treatmentSlug` becomes `itemSlug`, `specialPricingCode` becomes `memberCode`, cents and euros become minor units in the shop's currency;
+    - the deposit percentage, free cancellation and hold times are booking-policy's, the lead days opening-hours', the step and buffer appointment-slots', the radius, fee and travel time home-visits';
+    - emails become `notify` events carrying everything an email needs;
+    - the deposit's line name is text by language (`depositLabel`);
+    - the owner's cancellation address follows the owner's language;
+    - the home visit's travel time is home-visits' `travelMinutes`, in the busy check and in the event.
+  - Also:
+    - a home visit for items not offered at home, or too short, is refused (`HOME_VISIT_INELIGIBLE`, `HOME_VISIT_TOO_SHORT`), the booking page's rule (`web/apps/beauty-center/src/app/[locale]/reserve/page.tsx`);
+    - a request's email address and text lengths are checked (`INVALID_EMAIL`, `TOO_LONG`), and its length against booking-policy's limits (`INVALID_DURATION`);
+    - a checkout that cannot be opened cancels the booking (`checkout_failed`) so it holds no gift card;
+    - the deposit may be paid in an app's payment sheet (the payments component's `createSheetPayment`), which does not end; `reserve` answers the booking's id and the customer's token, `find` reads it by both, and a booking still awaiting payment after its payment's end reads as expired;
+    - the booking page's summary (`quote`) is priced by the same collaborators as `reserve`;
+    - the customer's address is kept in lower case, so `bookingsByEmail` finds it however it was typed.
+    - the payment guard compares the amount and the currency with the booking's deposit;
+    - a booking is cancelled only from `confirmed`;
+    - availability offers no start that has already passed when there are no lead days.
+  - Left behind: the Stripe, MongoDB, Google Calendar and Resend clients; the email bodies; the console logs.
+- `implementation/server/event-text.ts` <- the event text of `web/apps/beauty-center/src/lib/google-calendar.ts:256-352`: the summary with the first item, `+ n more`, the home mark and the client's name; the client lines, the items with their gaps and the total, and the home visit's address, instructions, call-out fee, travel time and treatment time.
+  - Generalised: words are labels (English by default) and amounts are formatted by the money component; the home visit lines and mark appear for one item too; the sections are separated by blank lines; the member's code and name, the gift card, the deposit and what to collect replace the special pricing lines (`:333-352`).
+  - Left behind: the aftercare lines pointing to the confirmation email (`:312-313`).
+- `implementation/server/types.ts`: new; the parts of each collaborator's interface this component calls, and its own documents and results.
+- `implementation/server/index.ts`: new; the entry module.
+- `tests/web.test.ts`: new; the source's rules it repeats are named in the test names.
+- `tests/fixtures/doubles.ts`, `tests/fixtures/zone.ts`: byte copies of the reservations class's doubles and of opening-hours' `implementation/web/zone.ts`.
+- `tests/fixtures/records.ts`: a byte copy of memory-records' `implementation/server/engine.ts`.
+- `examples/consumer.ts`: new; the storefront's routes over the service.

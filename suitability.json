@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "jobs": [
+    "reservations"
+  ],
+  "profiles": [
+    {
+      "id": "any",
+      "load": {},
+      "cost": "none",
+      "regions": [
+        "any"
+      ],
+      "compliance": []
+    }
+  ],
+  "notes": "No provider: bookings live in the shop's records store; payments and calendars are the collaborators'."
+}
