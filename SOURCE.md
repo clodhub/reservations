@@ -54,7 +54,7 @@ The source's booking path lives in Next.js route handlers that call MongoDB, Str
   - Left behind: the Stripe, MongoDB, Google Calendar and Resend clients; the email bodies; the console logs.
 - `implementation/server/event-text.ts` <- the event text of `web/apps/beauty-center/src/lib/google-calendar.ts:256-352`: the summary with the first item, `+ n more`, the home mark and the client's name; the client lines, the items with their gaps and the total, and the home visit's address, instructions, call-out fee, travel time and treatment time.
   - Generalised: words are labels (English by default) and amounts are formatted by the money component; the home visit lines and mark appear for one item too; the sections are separated by blank lines; the member's code and name, the gift card, the deposit and what to collect replace the special pricing lines (`:333-352`).
-  - Left behind: the aftercare lines pointing to the confirmation email (`:312-313`).
+  - Left behind: the closing lines pointing to the confirmation email (`:312-313`).
 - `implementation/server/types.ts`: new; the parts of each collaborator's interface this component calls, and its own documents and results.
 - `implementation/server/index.ts`: new; the entry module.
 - `tests/web.test.ts`: new; the source's rules it repeats are named in the test names.

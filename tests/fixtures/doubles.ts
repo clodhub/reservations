@@ -1,7 +1,7 @@
 // Doubles of every interface a reservations component requires, written from their class documents, so the class check
 // and the component's tests need no other component. The records store is the records engine (records.ts) and wall-clock
 // time is opening-hours' zone functions (zone.ts), both byte copies; everything else is small and kept in memory.
-// The shop is the invented Example Studio in Europe/Madrid, paid in EUR.
+// The shop is the invented Example Shop in Europe/Madrid, paid in EUR.
 import { createStore } from "./records.ts";
 import * as zone from "./zone.ts";
 
@@ -108,11 +108,11 @@ export function createPolicy(settings: Partial<Record<string, number>> = {}) {
   };
 }
 
-// Shop catalogue: a CatalogueQuery over the studio's catalogue in English and Spanish.
+// Shop catalogue: a CatalogueQuery over the shop's catalogue in English and Spanish.
 const ITEMS = [
-  { slug: "relaxing-massage", categorySlug: "massage", title: { en: "Relaxing Massage", es: "Masaje relajante" }, options: [[45, 6000], [60, 7000]] },
-  { slug: "aromatherapy-massage", categorySlug: "massage", title: { en: "Aromatherapy Massage", es: "Masaje de aromaterapia" }, options: [[90, 9500]] },
-  { slug: "deep-facial", categorySlug: "facials", title: { en: "Deep Facial", es: "Limpieza facial profunda" }, options: [[60, 9500]] },
+  { slug: "example-service-1", categorySlug: "example-category-1", title: { en: "Example service 1", es: "Servicio de ejemplo 1" }, options: [[45, 6000], [60, 7000]] },
+  { slug: "example-service-3", categorySlug: "example-category-1", title: { en: "Example service 3", es: "Servicio de ejemplo 3" }, options: [[90, 9500]] },
+  { slug: "example-service-2", categorySlug: "example-category-2", title: { en: "Example service 2", es: "Servicio de ejemplo 2" }, options: [[60, 9500]] },
 ] as const;
 export const catalogue = {
   languages: () => ["en", "es"],
@@ -339,12 +339,12 @@ export function createMemberPricing(options: { now: () => Date }) {
   };
 }
 
-// Home visits: eligibility, the quote from the studio and the address of a request.
+// Home visits: eligibility, the quote from the shop and the address of a request.
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 export function createHomeVisits(settings: Partial<Record<string, number>> = {}) {
   return {
     base: { lat: 40.4168, lng: -3.7038 } as Point,
-    eligibleSlugs: ["relaxing-massage", "aromatherapy-massage"],
+    eligibleSlugs: ["example-service-1", "example-service-3"],
     settings: { radiusKm: 25, calloutFee: 5000, travelMinutes: 30, minimumMinutes: 60, gapMinutes: 5, ...settings },
     eligibility(lines: Array<{ itemSlug: string; minutes: number }>, eligibleSlugs: readonly string[], options: { minimumMinutes: number; gapMinutes: number }) {
       if (lines.length === 0 || !lines.every((line) => eligibleSlugs.includes(line.itemSlug))) return { status: "ineligible" } as const;
@@ -392,7 +392,7 @@ export function createDoubles(options: { now?: string; policy?: Partial<Record<s
       notices.push(event);
       if (notifyFails) throw new Error("the mail service is down");
     },
-    siteAddress: "https://studio.example.com", pathPrefix: (language: string) => (language === "es" ? "" : `/${language}`), now,
+    siteAddress: "https://shop.example.com", pathPrefix: (language: string) => (language === "es" ? "" : `/${language}`), now,
   };
   return {
     deps, store, payments, calendar, policy, giftCards, memberPricing, homeVisits, notices, now,
@@ -407,12 +407,12 @@ export function createDoubles(options: { now?: string; policy?: Partial<Record<s
 export function request(fields: Record<string, unknown> = {}) {
   return {
     date: "2026-05-06", time: "10:00", name: "Sam P.", phone: "+34 600 000 000", email: "sam@example.com", message: "", honeypot: "",
-    items: [{ itemSlug: "relaxing-massage", minutes: 60 }], language: "en", ...fields,
+    items: [{ itemSlug: "example-service-1", minutes: 60 }], language: "en", ...fields,
   };
 }
 
 // The payment choices: the provider's checkout page, and an app's payment sheet.
 export const URLS = {
-  kind: "checkout" as const, successUrl: "https://studio.example.com/en/reserve/success?checkout={CHECKOUT_ID}", cancelUrl: "https://studio.example.com/en/reserve/cancelled",
+  kind: "checkout" as const, successUrl: "https://shop.example.com/en/reserve/success?checkout={CHECKOUT_ID}", cancelUrl: "https://shop.example.com/en/reserve/cancelled",
 };
 export const SHEET = { kind: "sheet" as const, ephemeralKeyVersion: "2020-08-27" };

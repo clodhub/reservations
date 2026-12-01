@@ -2,8 +2,8 @@
   "openrpc": "1.3.2",
   "info": {
     "title": "com.clodhub/shop-catalogue",
-    "version": "1.0.0",
-    "description": "A shop's catalogue of items with their price options, built at build time from a folder of markdown files (one per item and language) and asked by the pages in the browser and on the server. Prices are minor units of the shop's currency, read by the money component's parseMoney, which the application passes in."
+    "version": "2.0.0",
+    "description": "A shop's catalogue of items with their price options and their sections, built at build time from a folder of markdown files (one per item and language) and asked by the pages in the browser and on the server. An item's sections are the content's own: their headings, paragraphs and list items come from the file. Prices are minor units of the shop's currency, read by the money component's parseMoney, which the application passes in."
   },
   "methods": [
     {
@@ -459,7 +459,7 @@
     },
     {
       "name": "parseItemMarkdown",
-      "description": "One item file: the first # title; the first paragraph after it before any ## section (the description); under ## sections the headings name: price tables (every row after the header; the price is the first cell parsePrice reads in the currency, the label the other cells), the benefits, recommended and aftercare lists (each item's first paragraph), and the expect paragraphs. Other sections, code, quotes, HTML blocks and images are not content.",
+      "description": "One item file: the first # title; the first paragraph after it before any ## section (the summary); then every ## section in the file's order, with its heading as written, its paragraphs and the first paragraph of each list item. A section holding a pipe table is the price section, whatever its heading and language: every row after a table's header is a price option (the price is the first cell parsePrice reads in the currency, the label the other cells), and the section is not one of the sections. A table before any ## heading is not read; ### and deeper headings stay in their section; sections without text are left out. Code, quotes, HTML blocks and images are not content.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -467,13 +467,6 @@
           "required": true,
           "schema": {
             "type": "string"
-          }
-        },
-        {
-          "name": "headings",
-          "required": true,
-          "schema": {
-            "$ref": "#/components/schemas/HeadingsByLanguage"
           }
         },
         {
@@ -625,6 +618,37 @@
         ],
         "additionalProperties": false
       },
+      "ItemSection": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The ## heading as the file writes it, in the file's language."
+          },
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The section's paragraphs, in their order."
+          },
+          "bullets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The first paragraph of each item of the section's lists, in their order."
+          }
+        },
+        "required": [
+          "heading",
+          "paragraphs",
+          "bullets"
+        ],
+        "additionalProperties": false,
+        "description": "One ## section of an item file other than its price section, in the content's own words."
+      },
       "CatalogueItem": {
         "type": "object",
         "properties": {
@@ -640,8 +664,9 @@
             "type": "string",
             "minLength": 1
           },
-          "description": {
-            "type": "string"
+          "summary": {
+            "type": "string",
+            "description": "The first paragraph after the title, before any ## section."
           },
           "options": {
             "type": "array",
@@ -649,30 +674,12 @@
               "$ref": "#/components/schemas/PriceOption"
             }
           },
-          "benefits": {
+          "sections": {
             "type": "array",
             "items": {
-              "type": "string"
-            }
-          },
-          "whatToExpect": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "The paragraphs of the expect section, separated by a blank line; null when it has none."
-          },
-          "recommendedFor": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "aftercare": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+              "$ref": "#/components/schemas/ItemSection"
+            },
+            "description": "The file's sections in its order, the price section left out."
           },
           "icon": {
             "type": [
@@ -693,12 +700,9 @@
           "slug",
           "categorySlug",
           "title",
-          "description",
+          "summary",
           "options",
-          "benefits",
-          "whatToExpect",
-          "recommendedFor",
-          "aftercare",
+          "sections",
           "icon",
           "image"
         ],
@@ -740,7 +744,7 @@
         "type": "object",
         "properties": {
           "format": {
-            "const": 1
+            "const": 2
           },
           "language": {
             "type": "string",
@@ -872,63 +876,6 @@
         "type": "object",
         "description": "Questions about the catalogues, answered with frozen copies: the same object for the same question, and never the objects passed in."
       },
-      "Headings": {
-        "type": "object",
-        "properties": {
-          "details": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1
-            },
-            "description": "Price table sections (\"Treatment details\", \"Prices\")."
-          },
-          "benefits": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "expect": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "recommended": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "aftercare": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        },
-        "required": [
-          "details",
-          "benefits",
-          "expect",
-          "recommended",
-          "aftercare"
-        ],
-        "additionalProperties": false,
-        "description": "The ## headings that open each section. A heading opens the section when it starts with one of them, without regard to case (\"Benefits of the massage\" opens benefits)."
-      },
-      "HeadingsByLanguage": {
-        "type": "object",
-        "additionalProperties": {
-          "$ref": "#/components/schemas/Headings"
-        },
-        "description": "Headings by language. The exported constant defaultHeadings has en (Treatment details, Prices; Benefits; What to expect; Recommended for; Aftercare recommendations), es (Detalles del tratamiento, Precios; Beneficios; Qué esperar; Recomendado para; Recomendaciones post-tratamiento, Recomendaciones post tratamiento), fr (Détails du soin, Prix; Bienfaits; À quoi s'attendre; Recommandé pour; Conseils après le soin) and de (Details der Behandlung, Preise; Vorteile; Was Sie erwartet; Empfohlen für; Pflegehinweise). Every language's headings apply to every file."
-      },
       "ParsePrice": {
         "description": "A function (text, currency) returning the price in minor units, or null when the text holds no price in that currency: money's parseMoney."
       },
@@ -938,7 +885,7 @@
           "title": {
             "type": "string"
           },
-          "description": {
+          "summary": {
             "type": "string"
           },
           "options": {
@@ -947,28 +894,10 @@
               "$ref": "#/components/schemas/PriceOption"
             }
           },
-          "benefits": {
+          "sections": {
             "type": "array",
             "items": {
-              "type": "string"
-            }
-          },
-          "whatToExpect": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "recommendedFor": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "aftercare": {
-            "type": "array",
-            "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/ItemSection"
             }
           },
           "warnings": {
@@ -976,17 +905,14 @@
             "items": {
               "type": "string"
             },
-            "description": "\"no # title\", \"no price table under a details heading\", \"no price in the price tables\", and each table row without a price in the currency."
+            "description": "\"no # title\", \"no price table\", \"no price in the price tables\", each table row without a price in the currency or with one below 0, text beside a price table (in no section) and text under a ## heading without words."
           }
         },
         "required": [
           "title",
-          "description",
+          "summary",
           "options",
-          "benefits",
-          "whatToExpect",
-          "recommendedFor",
-          "aftercare",
+          "sections",
           "warnings"
         ],
         "additionalProperties": false
@@ -1025,7 +951,7 @@
         "properties": {
           "root": {
             "type": "string",
-            "description": "The content folder: <Category folder>/**/<Item>.md, and categories.json at its root ({\"<Category folder>\": {\"<language>\": \"<name>\"}}; a category without a name keeps its folder name)."
+            "description": "The content folder: <Category folder>/**/<Item>.md, and categories.json at its root ({\"<Category folder>\": {\"<language>\": \"<name>\"}}; a category without a name keeps its folder name, and a key starting with _ or . names no folder and is not read)."
           },
           "languages": {
             "type": "array",
@@ -1049,9 +975,6 @@
           },
           "parsePrice": {
             "$ref": "#/components/schemas/ParsePrice"
-          },
-          "headings": {
-            "$ref": "#/components/schemas/HeadingsByLanguage"
           },
           "assets": {
             "$ref": "#/components/schemas/AssetOptions"

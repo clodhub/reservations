@@ -20,21 +20,21 @@ Dependencies: none.
 `tools.lock.json` pins verification tools: node 26.5. Licence: `Apache-2.0` (`LICENCE`, `NOTICE`).
 
 ## Provided interfaces
-- `interfaces/reservations.json` defines `reservations` (com.clodhub/reservations) version 1.0.0.
+- `interfaces/reservations.json` defines `reservations` (com.clodhub/reservations) version 2.0.0.
 
 ## Required interfaces
 - `records` (com.clodhub/records) version 1.0.0, supplied by the recipe or application.
 - `payments` (com.clodhub/payments) version 1.0.0, supplied by the recipe or application.
-- `calendar` (com.clodhub/calendar) version 1.0.0, supplied by the recipe or application.
+- `calendar` (com.clodhub/calendar) version 1.1.0, supplied by the recipe or application.
 - `opening-hours` (com.clodhub/opening-hours) version 1.0.0, supplied by the recipe or application.
-- `appointment-slots` (com.clodhub/appointment-slots) version 1.0.0, supplied by the recipe or application.
+- `appointment-slots` (com.clodhub/appointment-slots) version 1.1.0, supplied by the recipe or application.
 - `booking-policy` (com.clodhub/booking-policy) version 1.0.0, supplied by the recipe or application.
-- `shop-catalogue` (com.clodhub/shop-catalogue) version 1.0.0, supplied by the recipe or application.
+- `shop-catalogue` (com.clodhub/shop-catalogue) version 2.0.0, supplied by the recipe or application.
 - `basket` (com.clodhub/basket) version 1.0.0, supplied by the recipe or application.
 - `money` (com.clodhub/money) version 1.0.0, supplied by the recipe or application.
 - `gift-cards` (com.clodhub/gift-cards) version 1.0.0, supplied by the recipe or application (optional; may stay unconnected).
 - `member-pricing` (com.clodhub/member-pricing) version 1.0.0, supplied by the recipe or application (optional; may stay unconnected).
-- `home-visits` (com.clodhub/home-visits) version 1.0.0, supplied by the recipe or application (optional; may stay unconnected).
+- `home-visits` (com.clodhub/home-visits) version 1.1.0, supplied by the recipe or application (optional; may stay unconnected).
 
 Without gift-cards every gift card code is `GIFT_CARD_INVALID`, without member-pricing every member code is `MEMBER_CODE_INVALID`, and without home-visits a home visit request is `HOME_VISIT_INELIGIBLE`; a late cancellation of a booking that holds a gift card then logs that the card was not used up.
 
@@ -53,7 +53,7 @@ No service of its own: the bookings are documents in the records store's `reserv
 - `node --test tests/web.test.ts` (web, required-local; tools: node 26.5)
 
 ## Scenarios and presentation
-A customer books a 60-minute massage for Wednesday at 10:00: the summary shows the price and the deposit, the time is free, half the price is due, the payment page opens (or the app's payment sheet), and when the payment arrives the booking is confirmed, the event appears in the bookings calendar and the application emails both sides. Another customer pays with a gift card that covers the deposit: no payment page, confirmed at once. A home visit adds the call-out fee and keeps the travel time free in the calendar. The owner cancels a booking from the link in the owner's email and the deposit goes back in full; a customer cancelling the evening before keeps nothing back and uses up the gift card.
+A customer books a 60-minute service for Wednesday at 10:00: the summary shows the price and the deposit, the time is free, half the price is due, the payment page opens (or the app's payment sheet), and when the payment arrives the booking is confirmed, the event appears in the bookings calendar and the application emails both sides. Another customer pays with a gift card that covers the deposit: no payment page, confirmed at once. A home visit adds the call-out fee and keeps the travel time free in the calendar. The owner cancels a booking from the link in the owner's email and the deposit goes back in full; a customer cancelling the evening before keeps nothing back and uses up the gift card.
 
 ## Updates and removal
 Patch updates replace the files only; the booking documents follow `interfaces/reservation.schema.json`, which every version reads. Removing the component leaves the reservations collection in the records store.

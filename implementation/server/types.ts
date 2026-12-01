@@ -185,7 +185,7 @@ export type ReservationEvent =
 export type EventLabels = {
   language: string; client: string; phone: string; email: string; notes: string; items: string; gap: string; totalDuration: string; minutes: string;
   more: string; homeVisitMark: string; homeVisit: string; address: string; instructions: string; calloutFee: string; travel: string;
-  treatmentTime: string; memberCode: string; memberMark: string; giftCard: string; deposit: string; balance: string;
+  serviceTime: string; memberCode: string; memberMark: string; giftCard: string; deposit: string; balance: string;
 };
 
 export type ReservationsDeps = {

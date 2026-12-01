@@ -4,7 +4,7 @@
   "kind": "component",
   "status": "example",
   "package": "pkg:clod/com.clodhub/reservations",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "ports": [
     {
       "id": "records",
@@ -32,7 +32,7 @@
       "direction": "input",
       "kind": "interface",
       "type": "com.clodhub/calendar",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "required": true,
       "cardinality": "one"
     },
@@ -52,7 +52,7 @@
       "direction": "input",
       "kind": "interface",
       "type": "com.clodhub/appointment-slots",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "required": true,
       "cardinality": "one"
     },
@@ -72,7 +72,7 @@
       "direction": "input",
       "kind": "interface",
       "type": "com.clodhub/shop-catalogue",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "required": true,
       "cardinality": "one"
     },
@@ -122,7 +122,7 @@
       "direction": "input",
       "kind": "interface",
       "type": "com.clodhub/home-visits",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "required": false,
       "cardinality": "one"
     },
@@ -132,7 +132,7 @@
       "direction": "output",
       "kind": "interface",
       "type": "com.clodhub/reservations",
-      "version": "1.0.0"
+      "version": "2.0.0"
     }
   ],
   "settings": []

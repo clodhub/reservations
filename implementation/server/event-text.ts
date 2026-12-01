@@ -2,10 +2,10 @@ import type { EventLabels, MoneyModule, OpeningHoursModule, Reservation } from "
 
 // The words of a booking's calendar event, in English; the application passes its own (labels) for another language.
 export const DEFAULT_LABELS: EventLabels = {
-  language: "en", client: "Client", phone: "Phone", email: "Email", notes: "Notes", items: "Treatments", gap: "+ {minutes} min gap",
+  language: "en", client: "Client", phone: "Phone", email: "Email", notes: "Notes", items: "Services", gap: "+ {minutes} min gap",
   totalDuration: "Total duration", minutes: "{minutes} min", more: "+ {count} more", homeVisitMark: "\u{1F3E0}", homeVisit: "HOME VISIT",
   address: "Address", instructions: "Special instructions", calloutFee: "Callout fee", travel: "Travel time: {minutes} min before and {minutes} min after",
-  treatmentTime: "Treatment time", memberCode: "Member", memberMark: "member price", giftCard: "Gift card", deposit: "Deposit paid",
+  serviceTime: "Service time", memberCode: "Member", memberMark: "member price", giftCard: "Gift card", deposit: "Deposit paid",
   balance: "To collect",
 };
 
@@ -46,7 +46,7 @@ export function eventText(reservation: Reservation, tools: { hours: OpeningHours
       ...(address.notes ? [`${labels.instructions}: ${address.notes}`] : []),
       `${labels.calloutFee}: ${amount(reservation.calloutFee)}`,
       ...(visit.travelMinutes > 0 ? [fill(labels.travel, { minutes: visit.travelMinutes })] : []),
-      `${labels.treatmentTime}: ${tools.hours.wallTime(reservation.startsAt, reservation.timeZone)}-${tools.hours.wallTime(end, reservation.timeZone)}`,
+      `${labels.serviceTime}: ${tools.hours.wallTime(reservation.startsAt, reservation.timeZone)}-${tools.hours.wallTime(end, reservation.timeZone)}`,
     ]);
   }
   // The member's and the gift card's codes stay out: an event is copied into calendars and feeds, and a code pays.

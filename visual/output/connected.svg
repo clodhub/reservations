@@ -23,7 +23,7 @@
 <text xml:space="preserve" text-anchor="start" x="115.83" y="-899.45" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Component | Example definition</text>
 <text xml:space="preserve" text-anchor="start" x="156.33" y="-889.45" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Reservations</text>
 <text xml:space="preserve" text-anchor="start" x="109.46" y="-879.45" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">pkg:clod/com.clodhub/reservations</text>
-<text xml:space="preserve" text-anchor="start" x="136.46" y="-869.45" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example version 0.2.0</text>
+<text xml:space="preserve" text-anchor="start" x="136.46" y="-869.45" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example version 0.3.0</text>
 <text xml:space="preserve" text-anchor="start" x="23.08" y="-841.2" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">INPUTS</text>
 <text xml:space="preserve" text-anchor="start" x="288.83" y="-841.2" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">OUTPUTS</text>
 <polygon fill="#222b3a" stroke="none" points="17.08,-771.2 17.08,-831.2 184.33,-831.2 184.33,-771.2 17.08,-771.2"/>
@@ -36,7 +36,7 @@
 <text xml:space="preserve" text-anchor="start" x="226.21" y="-811.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa">Reservations </text>
 <text xml:space="preserve" text-anchor="start" x="304.96" y="-811.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#65d6ff">●</text>
 <text xml:space="preserve" text-anchor="start" x="194.33" y="-801.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface:</text>
-<text xml:space="preserve" text-anchor="start" x="194.33" y="-791.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">com.clodhub/reservations @ 1.0.0</text>
+<text xml:space="preserve" text-anchor="start" x="194.33" y="-791.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">com.clodhub/reservations @ 2.0.0</text>
 <text xml:space="preserve" text-anchor="start" x="235.96" y="-781.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">provided output</text>
 <polygon fill="#222b3a" stroke="none" points="17.08,-710.2 17.08,-770.2 184.33,-770.2 184.33,-710.2 17.08,-710.2"/>
 <text xml:space="preserve" text-anchor="start" x="64.71" y="-750.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#65d6ff">●</text>
@@ -49,7 +49,7 @@
 <text xml:space="preserve" text-anchor="start" x="64.33" y="-689.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#65d6ff">●</text>
 <text xml:space="preserve" text-anchor="start" x="71.83" y="-689.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa"> Calendar</text>
 <text xml:space="preserve" text-anchor="start" x="26.08" y="-679.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface: com.clodhub/calendar</text>
-<text xml:space="preserve" text-anchor="start" x="77.83" y="-669.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">@ 1.0.0</text>
+<text xml:space="preserve" text-anchor="start" x="77.83" y="-669.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">@ 1.1.0</text>
 <text xml:space="preserve" text-anchor="start" x="65.83" y="-659.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">required / one</text>
 <polygon fill="#222b3a" stroke="none" points="185.33,-649.2 185.33,-709.2 353.33,-709.2 353.33,-649.2 185.33,-649.2"/>
 <polygon fill="#222b3a" stroke="none" points="17.08,-578.2 17.08,-648.2 184.33,-648.2 184.33,-578.2 17.08,-578.2"/>
@@ -65,7 +65,7 @@
 <text xml:space="preserve" text-anchor="start" x="50.83" y="-557.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa"> Appointment slots</text>
 <text xml:space="preserve" text-anchor="start" x="26.08" y="-547.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface:</text>
 <text xml:space="preserve" text-anchor="start" x="26.08" y="-537.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">com.clodhub/appointment&#45;slots @</text>
-<text xml:space="preserve" text-anchor="start" x="89.83" y="-527.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">1.0.0</text>
+<text xml:space="preserve" text-anchor="start" x="89.83" y="-527.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">1.1.0</text>
 <text xml:space="preserve" text-anchor="start" x="71.08" y="-517.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">required / one</text>
 <polygon fill="#222b3a" stroke="none" points="185.33,-507.2 185.33,-577.2 353.33,-577.2 353.33,-507.2 185.33,-507.2"/>
 <polygon fill="#222b3a" stroke="none" points="17.08,-436.2 17.08,-506.2 184.33,-506.2 184.33,-436.2 17.08,-436.2"/>
@@ -81,7 +81,7 @@
 <text xml:space="preserve" text-anchor="start" x="52.33" y="-415.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa"> Shop catalogue</text>
 <text xml:space="preserve" text-anchor="start" x="26.08" y="-405.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface:</text>
 <text xml:space="preserve" text-anchor="start" x="26.08" y="-395.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">com.clodhub/shop&#45;catalogue @</text>
-<text xml:space="preserve" text-anchor="start" x="84.21" y="-385.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">1.0.0</text>
+<text xml:space="preserve" text-anchor="start" x="84.21" y="-385.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">2.0.0</text>
 <text xml:space="preserve" text-anchor="start" x="65.46" y="-375.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">required / one</text>
 <polygon fill="#222b3a" stroke="none" points="185.33,-365.2 185.33,-435.2 353.33,-435.2 353.33,-365.2 185.33,-365.2"/>
 <polygon fill="#222b3a" stroke="none" points="17.08,-304.2 17.08,-364.2 184.33,-364.2 184.33,-304.2 17.08,-304.2"/>
@@ -117,7 +117,7 @@
 <text xml:space="preserve" text-anchor="start" x="60.96" y="-90.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#65d6ff">●</text>
 <text xml:space="preserve" text-anchor="start" x="68.46" y="-90.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa"> Home visits</text>
 <text xml:space="preserve" text-anchor="start" x="26.08" y="-80.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface:</text>
-<text xml:space="preserve" text-anchor="start" x="26.08" y="-70.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">com.clodhub/home&#45;visits @ 1.0.0</text>
+<text xml:space="preserve" text-anchor="start" x="26.08" y="-70.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">com.clodhub/home&#45;visits @ 1.1.0</text>
 <text xml:space="preserve" text-anchor="start" x="70.33" y="-60.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">optional / one</text>
 <polygon fill="#222b3a" stroke="none" points="185.33,-50.2 185.33,-110.2 353.33,-110.2 353.33,-50.2 185.33,-50.2"/>
 <polygon fill="none" stroke="#ffd166" stroke-width="2" points="15.08,-48.2 15.08,-931.95 355.33,-931.95 355.33,-48.2 15.08,-48.2"/>
@@ -137,7 +137,7 @@
 <text xml:space="preserve" text-anchor="start" x="494.71" y="-811.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#65d6ff">●</text>
 <text xml:space="preserve" text-anchor="start" x="502.21" y="-811.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa"> Reservations</text>
 <text xml:space="preserve" text-anchor="start" x="462.83" y="-801.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface:</text>
-<text xml:space="preserve" text-anchor="start" x="462.83" y="-791.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">com.clodhub/reservations @ 1.0.0</text>
+<text xml:space="preserve" text-anchor="start" x="462.83" y="-791.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">com.clodhub/reservations @ 2.0.0</text>
 <text xml:space="preserve" text-anchor="start" x="508.21" y="-781.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">required / one</text>
 <polygon fill="#222b3a" stroke="none" points="622.83,-771.2 622.83,-831.2 790.08,-831.2 790.08,-771.2 622.83,-771.2"/>
 <text xml:space="preserve" text-anchor="start" x="677.58" y="-811.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa">Records </text>
@@ -157,7 +157,7 @@
 <text xml:space="preserve" text-anchor="start" x="680.58" y="-689.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa">Calendar </text>
 <text xml:space="preserve" text-anchor="start" x="735.33" y="-689.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#65d6ff">●</text>
 <text xml:space="preserve" text-anchor="start" x="642.33" y="-679.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface: com.clodhub/calendar</text>
-<text xml:space="preserve" text-anchor="start" x="694.08" y="-669.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">@ 1.0.0</text>
+<text xml:space="preserve" text-anchor="start" x="694.08" y="-669.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">@ 1.1.0</text>
 <text xml:space="preserve" text-anchor="start" x="678.33" y="-659.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">provided output</text>
 <polygon fill="#222b3a" stroke="none" points="453.83,-578.2 453.83,-648.2 621.83,-648.2 621.83,-578.2 453.83,-578.2"/>
 <polygon fill="#222b3a" stroke="none" points="622.83,-578.2 622.83,-648.2 790.08,-648.2 790.08,-578.2 622.83,-578.2"/>
@@ -173,7 +173,7 @@
 <text xml:space="preserve" text-anchor="start" x="756.71" y="-557.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#65d6ff">●</text>
 <text xml:space="preserve" text-anchor="start" x="631.83" y="-547.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface:</text>
 <text xml:space="preserve" text-anchor="start" x="631.83" y="-537.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">com.clodhub/appointment&#45;slots @</text>
-<text xml:space="preserve" text-anchor="start" x="695.58" y="-527.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">1.0.0</text>
+<text xml:space="preserve" text-anchor="start" x="695.58" y="-527.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">1.1.0</text>
 <text xml:space="preserve" text-anchor="start" x="673.08" y="-517.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">provided output</text>
 <polygon fill="#222b3a" stroke="none" points="453.83,-436.2 453.83,-506.2 621.83,-506.2 621.83,-436.2 453.83,-436.2"/>
 <polygon fill="#222b3a" stroke="none" points="622.83,-436.2 622.83,-506.2 790.08,-506.2 790.08,-436.2 622.83,-436.2"/>
@@ -189,7 +189,7 @@
 <text xml:space="preserve" text-anchor="start" x="754.83" y="-415.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#65d6ff">●</text>
 <text xml:space="preserve" text-anchor="start" x="643.08" y="-405.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface:</text>
 <text xml:space="preserve" text-anchor="start" x="643.08" y="-395.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">com.clodhub/shop&#45;catalogue @</text>
-<text xml:space="preserve" text-anchor="start" x="701.21" y="-385.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">1.0.0</text>
+<text xml:space="preserve" text-anchor="start" x="701.21" y="-385.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">2.0.0</text>
 <text xml:space="preserve" text-anchor="start" x="678.71" y="-375.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">provided output</text>
 <polygon fill="#222b3a" stroke="none" points="453.83,-304.2 453.83,-364.2 621.83,-364.2 621.83,-304.2 453.83,-304.2"/>
 <polygon fill="#222b3a" stroke="none" points="622.83,-304.2 622.83,-364.2 790.08,-364.2 790.08,-304.2 622.83,-304.2"/>
@@ -225,7 +225,7 @@
 <text xml:space="preserve" text-anchor="start" x="668.96" y="-90.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa">Home visits </text>
 <text xml:space="preserve" text-anchor="start" x="738.71" y="-90.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#65d6ff">●</text>
 <text xml:space="preserve" text-anchor="start" x="634.08" y="-80.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface:</text>
-<text xml:space="preserve" text-anchor="start" x="634.08" y="-70.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">com.clodhub/home&#45;visits @ 1.0.0</text>
+<text xml:space="preserve" text-anchor="start" x="634.08" y="-70.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">com.clodhub/home&#45;visits @ 1.1.0</text>
 <text xml:space="preserve" text-anchor="start" x="674.21" y="-60.7" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">provided output</text>
 <polygon fill="none" stroke="#6b7d95" points="451.83,-48.2 451.83,-921.95 792.08,-921.95 792.08,-48.2 451.83,-48.2"/>
 </g>

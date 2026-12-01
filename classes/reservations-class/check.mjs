@@ -57,14 +57,14 @@ const documents = (doubles) => doubles.store.collection('reservations').find({})
   const refused = async (fields, code, status = 400) =>
     assert.deepEqual(await doubles.reservations.reserve(request(fields), URLS), { ok: false, status, code }, code);
   await refused({ name: '' }, 'MISSING_FIELDS');
-  await refused({ items: 'relaxing-massage' }, 'MISSING_FIELDS');
+  await refused({ items: 'example-service-1' }, 'MISSING_FIELDS');
   await refused({ date: '6 May' }, 'INVALID_FORMAT');
   await refused({ date: '2026-05-04', time: '18:00' }, 'TOO_SOON');
   await refused({ date: '2026-05-10' }, 'CLOSED_DAY');
   await refused({ time: '15:00' }, 'OUTSIDE_HOURS');
   await refused({ items: [] }, 'MISSING_FIELDS');
   await refused({ items: [{ itemSlug: 'unknown-item', minutes: 60 }] }, 'UNKNOWN_ITEM');
-  await refused({ items: [{ itemSlug: 'relaxing-massage', minutes: 50 }] }, 'UNKNOWN_ITEM');
+  await refused({ items: [{ itemSlug: 'example-service-1', minutes: 50 }] }, 'UNKNOWN_ITEM');
   await refused({ memberCode: 'NOPE-NOPE-NOPE' }, 'MEMBER_CODE_INVALID');
   await refused({ giftCardCode: 'NOPE-NOPE-NOPE' }, 'GIFT_CARD_INVALID');
   assert.equal((await documents(doubles)).length, 0);
@@ -244,7 +244,7 @@ const documents = (doubles) => doubles.store.collection('reservations').find({})
   assert.deepEqual([view.startsAt, view.endsAt], [new Date('2026-05-06T08:00:00.000Z'), new Date('2026-05-06T09:00:00.000Z')]);
   assert.deepEqual(view.paymentExpiresAt, doubles.policy.checkoutExpiry(stored.createdAt, doubles.policy.settings.checkoutMinutes));
   assert.deepEqual(view.freeCancellationDeadline, new Date('2026-05-05T08:00:00.000Z'));
-  assert.deepEqual(view.items.map((item) => [item.itemSlug, item.minutes, item.price]), [['relaxing-massage', 60, 7000]]);
+  assert.deepEqual(view.items.map((item) => [item.itemSlug, item.minutes, item.price]), [['example-service-1', 60, 7000]]);
   assert.equal(await doubles.reservations.find(made.id, stored.ownerCancelToken), null);
   assert.equal(await doubles.reservations.find('missing', made.token), null);
   assert.equal(await doubles.reservations.find(made.id, ''), null);
@@ -274,17 +274,17 @@ const documents = (doubles) => doubles.store.collection('reservations').find({})
   const doubles = shop();
   doubles.memberPricing.add({ code: 'MEMB-ERCO-DEAA', rule: { mode: 'discount', discountPercent: 20, itemSlugs: [], categorySlugs: [], allItems: true }, expiresAt: new Date('2027-01-01T00:00:00Z') });
   doubles.giftCards.add({ code: 'GIFT-CARD-BBBB', kind: 'amount', amount: 2000, expiresAt: new Date('2027-01-01T00:00:00Z') });
-  const priced = await doubles.reservations.quote({ items: [{ itemSlug: 'relaxing-massage', minutes: 60 }], date: '2026-05-06', time: '10:00', language: 'en' });
+  const priced = await doubles.reservations.quote({ items: [{ itemSlug: 'example-service-1', minutes: 60 }], date: '2026-05-06', time: '10:00', language: 'en' });
   assert.deepEqual([priced.ok, priced.total, priced.deposit, priced.balance, priced.member, priced.giftCard, priced.homeVisit],
     [true, 7000, 3500, 3500, 'none', { status: 'none', value: 0 }, { status: 'none', distanceKm: null }]);
-  assert.deepEqual(priced.lines, [{ itemSlug: 'relaxing-massage', itemName: 'Relaxing Massage', minutes: 60, price: 7000, listPrice: 7000, available: true }]);
+  assert.deepEqual(priced.lines, [{ itemSlug: 'example-service-1', itemName: 'Example service 1', minutes: 60, price: 7000, listPrice: 7000, available: true }]);
   assert.deepEqual(priced.freeCancellationDeadline, new Date('2026-05-05T08:00:00.000Z'));
-  const member = await doubles.reservations.quote({ items: [{ itemSlug: 'relaxing-massage', minutes: 60 }], memberCode: 'memb-erco-deaa', giftCardCode: 'GIFT-CARD-BBBB' });
+  const member = await doubles.reservations.quote({ items: [{ itemSlug: 'example-service-1', minutes: 60 }], memberCode: 'memb-erco-deaa', giftCardCode: 'GIFT-CARD-BBBB' });
   assert.deepEqual([member.member, member.lines[0].price, member.lines[0].listPrice, member.giftCard, member.total, member.freeCancellationDeadline],
     ['applied', 5600, 7000, { status: 'applied', value: 2000 }, 5600, null]);
   const refused = await doubles.reservations.quote({ items: [{ itemSlug: 'unknown-item', minutes: 60 }], memberCode: 'NOPE-NOPE-NOPE', giftCardCode: 'NOPE-NOPE-NOPE' });
   assert.deepEqual([refused.lines[0].available, refused.member, refused.giftCard.status, refused.total], [false, 'invalid', 'invalid', 0]);
-  assert.deepEqual(await doubles.reservations.quote({ items: 'relaxing-massage' }), { ok: false, status: 400, code: 'MISSING_FIELDS' });
+  assert.deepEqual(await doubles.reservations.quote({ items: 'example-service-1' }), { ok: false, status: 400, code: 'MISSING_FIELDS' });
   assert.equal((await documents(doubles)).length, 0);
 }
 

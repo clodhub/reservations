@@ -2,7 +2,7 @@
   "openrpc": "1.3.2",
   "info": {
     "title": "com.clodhub/reservations",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "description": "The shop's bookings: availability from the calendars and opening hours, a booking request quoted, checked and priced (member prices, gift cards, home visits, deposits), the deposit paid through a checkout or an app's payment sheet, the booking read by its id and the customer's token or by the customer's address, and cancellation by the customer or the owner. Server only; every collaborator is passed in, and emails are the application's (notify)."
   },
   "methods": [
@@ -967,7 +967,7 @@
           "email",
           "items"
         ],
-        "description": "The body of the booking form, as the source's POST /api/reserve took it (itemSlug for treatmentSlug, language for locale, memberCode for specialPricingCode)."
+        "description": "The body of a booking request."
       },
       "ReserveResult": {
         "oneOf": [
@@ -2325,7 +2325,7 @@
         "additionalProperties": {
           "type": "string"
         },
-        "description": "The words of the calendar event text, English by default (DEFAULT_LABELS): client, phone, email, notes, items, gap, totalDuration, minutes, more, homeVisitMark, homeVisit, address, instructions, calloutFee, travel, treatmentTime, memberCode, giftCard, deposit, balance, and language (for amounts). {minutes} and {count} are replaced."
+        "description": "The words of the calendar event text, English by default (DEFAULT_LABELS): client, phone, email, notes, items, gap, totalDuration, minutes, more, homeVisitMark, homeVisit, address, instructions, calloutFee, travel, serviceTime, memberCode, giftCard, deposit, balance, and language (for amounts). {minutes} and {count} are replaced."
       },
       "EventText": {
         "type": "object",
