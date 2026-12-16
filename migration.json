@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "stores": [
+    {
+      "id": "reservations",
+      "schema": {
+        "name": "com.clodhub/reservation",
+        "version": "1.0.0",
+        "file": "interfaces/reservation.schema.json"
+      }
+    }
+  ],
+  "export": [
+    {
+      "format": "ndjson",
+      "portable": true,
+      "operation": "exportAll",
+      "description": "Records.exportAll of the records store: each booking is a line of the reservations collection, dates as {\"$date\": ISO text}."
+    }
+  ],
+  "import": [
+    {
+      "format": "ndjson",
+      "portable": true,
+      "operation": "importAll"
+    }
+  ],
+  "steps": [],
+  "verification": {
+    "counts": true,
+    "checksums": "none: compare the exported lines of the reservations collection before and after, which are the same text for the same documents",
+    "sampleReadBack": 20,
+    "endToEnd": "tests/web.test.ts"
+  },
+  "limits": {
+    "maxMegabytes": 100,
+    "requiresStop": true,
+    "cannotPreserve": [
+      "bookings waiting for payment whose checkout completes during the move"
+    ]
+  },
+  "retention": {
+    "afterRemovalDays": 0
+  }
+}

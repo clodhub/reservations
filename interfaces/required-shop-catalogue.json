@@ -1,0 +1,725 @@
+{
+  "openrpc": "1.3.2",
+  "info": {
+    "title": "com.clodhub/shop-catalogue",
+    "version": "2.0.0",
+    "description": "Read-only multilingual duration-priced service offers; content authoring, stock and product quantities are separate."
+  },
+  "methods": [
+    {
+      "name": "createCatalogueQuery",
+      "description": "Questions about the catalogues buildCatalogues made, keyed by language.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "catalogues",
+          "required": true,
+          "schema": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Catalogue"
+            }
+          }
+        },
+        {
+          "name": "options",
+          "required": false,
+          "schema": {
+            "$ref": "#/components/schemas/QueryOptions"
+          }
+        }
+      ],
+      "result": {
+        "name": "query",
+        "schema": {
+          "$ref": "#/components/schemas/CatalogueQuery"
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ],
+      "errors": [
+        {
+          "$ref": "#/components/errors/InvalidCatalogue"
+        },
+        {
+          "$ref": "#/components/errors/InvalidOptions"
+        }
+      ]
+    },
+    {
+      "name": "CatalogueQuery.languages",
+      "description": "The languages with a catalogue, in the order given.",
+      "paramStructure": "by-position",
+      "params": [],
+      "result": {
+        "name": "languages",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+            "description": "A language code such as en, es or pt-br."
+          }
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ]
+    },
+    {
+      "name": "CatalogueQuery.categories",
+      "description": "Each category with its item count and lowest price.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "language",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Answered by its catalogue, else its base language's, else the fallback's."
+          }
+        }
+      ],
+      "result": {
+        "name": "categories",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/CategorySummary"
+          }
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ]
+    },
+    {
+      "name": "CatalogueQuery.category",
+      "description": "The category with this slug, or null.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "slug",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "language",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Answered by its catalogue, else its base language's, else the fallback's."
+          }
+        }
+      ],
+      "result": {
+        "name": "category",
+        "schema": {
+          "oneOf": [
+            {
+              "$ref": "#/components/schemas/CatalogueCategory"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ]
+    },
+    {
+      "name": "CatalogueQuery.item",
+      "description": "The item with this slug, or null.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "slug",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "language",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Answered by its catalogue, else its base language's, else the fallback's."
+          }
+        }
+      ],
+      "result": {
+        "name": "item",
+        "schema": {
+          "oneOf": [
+            {
+              "$ref": "#/components/schemas/CatalogueItem"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ]
+    },
+    {
+      "name": "CatalogueQuery.items",
+      "description": "Every item, category by category.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "language",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Answered by its catalogue, else its base language's, else the fallback's."
+          }
+        }
+      ],
+      "result": {
+        "name": "items",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/CatalogueItem"
+          }
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ]
+    },
+    {
+      "name": "CatalogueQuery.option",
+      "description": "The item's first price option lasting this many minutes, or null: what a booking of the item for that length costs.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "slug",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "minutes",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "language",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Answered by its catalogue, else its base language's, else the fallback's."
+          }
+        }
+      ],
+      "result": {
+        "name": "option",
+        "schema": {
+          "oneOf": [
+            {
+              "$ref": "#/components/schemas/PriceOption"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ]
+    },
+    {
+      "name": "CatalogueQuery.search",
+      "description": "Categories, then items, whose name holds every word of the text, without regard to case or accents; nothing for an empty text; at most limit results.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "text",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "language",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Answered by its catalogue, else its base language's, else the fallback's."
+          }
+        },
+        {
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      ],
+      "result": {
+        "name": "results",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/SearchResult"
+          }
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ],
+      "errors": [
+        {
+          "$ref": "#/components/errors/InvalidOptions"
+        }
+      ]
+    },
+    {
+      "name": "CatalogueQuery.index",
+      "description": "Every item's slug and category slug, from the fallback language's catalogue (the same in every language).",
+      "paramStructure": "by-position",
+      "params": [],
+      "result": {
+        "name": "index",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/IndexEntry"
+          }
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ]
+    },
+    {
+      "name": "minutesOf",
+      "description": "The length a price option's label gives, in whole minutes: 45 minutes, 60 minutos (Half), 1 h 30, 1,5 horas, 2 hours, 90', 45; null when it gives none (Small area, Pack of 5).",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "label",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "result": {
+        "name": "minutes",
+        "schema": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ]
+    },
+    {
+      "name": "validateCatalogue",
+      "description": "Every way the value differs from a Catalogue, one text each; an empty list when it is one.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "value",
+          "required": true,
+          "schema": {}
+        }
+      ],
+      "result": {
+        "name": "problems",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ]
+    },
+    {
+      "name": "slugify",
+      "description": "Lower case, accents and other marks removed, ß æ œ ø ł đ ð þ ı written out, runs of anything but a-z and 0-9 as one hyphen, no hyphen at either end: Hands & Feet Care is hands-feet-care.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "name",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "result": {
+        "name": "slug",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "schemas": {
+      "Money": {
+        "type": "integer",
+        "description": "An amount in the currency's minor unit (cents for EUR).",
+        "minimum": 0
+      },
+      "PriceOption": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The row's other cells joined by \" - \": \"45 minutes\", \"Back - 30 minutes\", \"Small area\"."
+          },
+          "minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "description": "minutesOf(label): what a booking of this option lasts; null when the label gives no length."
+          },
+          "price": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "priceText": {
+            "type": "string",
+            "description": "The price cell as written: \"60 €\", \"€60\", \"CHF 60\"."
+          }
+        },
+        "required": [
+          "label",
+          "minutes",
+          "price",
+          "priceText"
+        ],
+        "additionalProperties": false
+      },
+      "ItemSection": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The ## heading as the file writes it, in the file's language."
+          },
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The section's paragraphs, in their order."
+          },
+          "bullets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The first paragraph of each item of the section's lists, in their order."
+          }
+        },
+        "required": [
+          "heading",
+          "paragraphs",
+          "bullets"
+        ],
+        "additionalProperties": false,
+        "description": "One ## section of an item file other than its price section, in the content's own words."
+      },
+      "CatalogueItem": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "categorySlug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string",
+            "description": "The first paragraph after the title, before any ## section."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceOption"
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemSection"
+            },
+            "description": "The file's sections in its order, the price section left out."
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The public address of the item's icon."
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The public address of the item's image."
+          }
+        },
+        "required": [
+          "slug",
+          "categorySlug",
+          "title",
+          "summary",
+          "options",
+          "sections",
+          "icon",
+          "image"
+        ],
+        "additionalProperties": false
+      },
+      "CatalogueCategory": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogueItem"
+            }
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "image",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "Catalogue": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "const": 2
+          },
+          "language": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+            "description": "A language code such as en, es or pt-br."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "The currency of every price, as given to buildCatalogues."
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogueCategory"
+            }
+          }
+        },
+        "required": [
+          "format",
+          "language",
+          "currency",
+          "categories"
+        ],
+        "additionalProperties": false,
+        "description": "One language's catalogue, as buildCatalogues makes it and writeCatalogues writes it to catalogue-<language>.json: categories in slug order, each with its items in the order of their files (folders and files by name, depth first). Slugs are unique across the catalogue, and every language's catalogue has the same categories and items."
+      },
+      "CategorySummary": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "itemCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minPrice": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The lowest price of any option in the category; null when none has one."
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "image",
+          "itemCount",
+          "minPrice"
+        ],
+        "additionalProperties": false
+      },
+      "SearchResult": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "category",
+              "item"
+            ]
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "categorySlug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "For a category, its own slug."
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "slug",
+          "categorySlug",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "IndexEntry": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "categorySlug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          }
+        },
+        "required": [
+          "slug",
+          "categorySlug"
+        ],
+        "additionalProperties": false
+      },
+      "QueryOptions": {
+        "type": "object",
+        "properties": {
+          "fallbackLanguage": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+            "description": "The language that answers for a language with no catalogue (after its base language: es for es-MX); the first catalogue's language when omitted."
+          }
+        },
+        "additionalProperties": false
+      },
+      "CatalogueQuery": {
+        "type": "object",
+        "description": "Questions about the catalogues, answered with frozen copies: the same object for the same question, and never the objects passed in."
+      }
+    },
+    "errors": {
+      "InvalidCatalogue": {
+        "code": -32030,
+        "message": "RangeError: a catalogue is not one (validateCatalogue lists why), is under another language's key, or the catalogues are in different currencies"
+      },
+      "InvalidOptions": {
+        "code": -32031,
+        "message": "RangeError: an option or argument is not of its kind (a language, currency, function, folder or limit)"
+      },
+      "InvalidSettings": {
+        "code": -32032,
+        "message": "RangeError: a setting value does not fit"
+      }
+    }
+  },
+  "x-clodhub-modules": {
+    "web": "web/index.ts",
+    "server": "server/index.ts"
+  }
+}
